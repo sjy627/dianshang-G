@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑数据 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-pencil-square me-2 text-primary"></i>编辑销售数据
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3">
+                        <!-- 订单信息 -->
+                        <div class="col-md-6">
+                            <label class="form-label">订单号 <span class="text-danger">*</span></label>
+                            <input type="text" name="order_id" class="form-control" 
+                                   value="{{ record.order_id }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">用户ID <span class="text-danger">*</span></label>
+                            <input type="text" name="user_id" class="form-control" 
+                                   value="{{ record.user_id }}" required>
+                        </div>
+                        
+                        <!-- 商品信息 -->
+                        <div class="col-md-6">
+                            <label class="form-label">商品类别 <span class="text-danger">*</span></label>
+                            <input type="text" name="product_category" class="form-control" 
+                                   value="{{ record.product_category }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">商品名称</label>
+                            <input type="text" name="product_name" class="form-control" 
+                                   value="{{ record.product_name|default:'' }}">
+                        </div>
+                        
+                        <!-- 交易信息 -->
+                        <div class="col-md-6">
+                            <label class="form-label">支付金额 <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text">¥</span>
+                                <input type="number" name="payment_amount" class="form-control" 
+                                       value="{{ record.payment_amount }}" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">销量 <span class="text-danger">*</span></label>
+                            <input type="number" name="quantity" class="form-control" 
+                                   value="{{ record.quantity }}" min="1" required>
+                        </div>
+                        
+                        <!-- 地域信息 -->
+                        <div class="col-md-6">
+                            <label class="form-label">省份 <span class="text-danger">*</span></label>
+                            <input type="text" name="province" class="form-control" 
+                                   value="{{ record.province }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">城市</label>
+                            <input type="text" name="city" class="form-control" 
+                                   value="{{ record.city|default:'' }}">
+                        </div>
+                        
+                        <!-- 支付信息 -->
+                        <div class="col-md-6">
+                            <label class="form-label">支付方式 <span class="text-danger">*</span></label>
+                            <select name="payment_method" class="form-select" required>
+                                <option value="支付宝" {% if record.payment_method == '支付宝' %}selected{% endif %}>支付宝</option>
+                                <option value="微信支付" {% if record.payment_method == '微信支付' %}selected{% endif %}>微信支付</option>
+                                <option value="银行卡" {% if record.payment_method == '银行卡' %}selected{% endif %}>银行卡</option>
+                                <option value="信用卡" {% if record.payment_method == '信用卡' %}selected{% endif %}>信用卡</option>
+                                <option value="货到付款" {% if record.payment_method == '货到付款' %}selected{% endif %}>货到付款</option>
+                                <option value="其他" {% if record.payment_method == '其他' %}selected{% endif %}>其他</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">订单状态</label>
+                            <select name="order_status" class="form-select">
+                                <option value="completed" {% if record.order_status == 'completed' %}selected{% endif %}>已完成</option>
+                                <option value="pending" {% if record.order_status == 'pending' %}selected{% endif %}>待支付</option>
+                                <option value="paid" {% if record.order_status == 'paid' %}selected{% endif %}>已支付</option>
+                                <option value="shipped" {% if record.order_status == 'shipped' %}selected{% endif %}>已发货</option>
+                                <option value="cancelled" {% if record.order_status == 'cancelled' %}selected{% endif %}>已取消</option>
+                                <option value="refunded" {% if record.order_status == 'refunded' %}selected{% endif %}>已退款</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'data_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>返回列表
+                        </a>
+                        <div>
+                            <button type="reset" class="btn btn-outline-warning me-2">
+                                <i class="bi bi-arrow-counterclockwise me-2"></i>重置
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>保存修改
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

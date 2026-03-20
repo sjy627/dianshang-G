@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}数据列表 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="bi bi-table text-primary me-2"></i>销售数据管理
+        </h2>
+    </div>
+</div>
+
+<!-- 筛选表单 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">搜索</label>
+                <input type="text" name="q" class="form-control" placeholder="订单号/用户ID/商品名" 
+                       value="{{ search_query }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">商品类别</label>
+                <select name="category" class="form-select">
+                    <option value="">全部</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if category_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">省份</label>
+                <select name="province" class="form-select">
+                    <option value="">全部</option>
+                    {% for prov in provinces %}
+                    <option value="{{ prov }}" {% if province_filter == prov %}selected{% endif %}>{{ prov }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">支付方式</label>
+                <select name="payment" class="form-select">
+                    <option value="">全部</option>
+                    {% for pay in payments %}
+                    <option value="{{ pay }}" {% if payment_filter == pay %}selected{% endif %}>{{ pay }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 数据表格 -->
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">数据列表</h5>
+        <div>
+            <a href="{% url 'data_upload' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus me-1"></i>新增数据
+            </a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="bulkDelete()">
+                <i class="bi bi-trash me-1"></i>批量删除
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>
+                            <input type="checkbox" class="form-check-input" id="selectAll">
+                        </th>
+                        <th>订单号</th>
+                        <th>用户ID</th>
+                        <th>商品类别</th>
+                        <th>支付金额</th>
+                        <th>销量</th>
+                        <th>省份</th>
+                        <th>支付方式</th>
+                        <th>下单时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in page_obj %}
+                    <tr>
+                        <td>
+                            <input type="checkbox" class="form-check-input record-checkbox" value="{{ record.pk }}">
+                        </td>
+                        <td>{{ record.order_id }}</td>
+                        <td>{{ record.user_id }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ record.product_category }}</span>
+                        </td>
+                        <td class="text-success fw-bold">¥{{ record.payment_amount }}</td>
+                        <td>{{ record.quantity }}</td>
+                        <td>{{ record.province }}</td>
+                        <td>{{ record.payment_method }}</td>
+                        <td>{{ record.order_time|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'data_edit' record.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'data_delete' record.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted fs-1"></i>
+                            <p class="text-muted mb-0 mt-2">暂无数据</p>
+                            <a href="{% url 'data_upload' %}" class="btn btn-primary mt-3">
+                                <i class="bi bi-upload me-2"></i>上传数据
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 分页 -->
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1{% if search_query %}&q={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&q={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}{% if province_filter %}&province={{ province_filter }}{% endif %}{% if payment_filter %}&payment={{ payment_filter }}{% endif %}{% if date_from %}&date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 批量删除表单 -->
+<form method="post" action="{% url 'data_bulk_delete' %}" id="bulkDeleteForm" class="d-none">
+    {% csrf_token %}
+    <div id="selectedIds"></div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 全选/取消全选
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.record-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+});
+
+// 批量删除
+function bulkDelete() {
+    const selected = document.querySelectorAll('.record-checkbox:checked');
+    if (selected.length === 0) {
+        alert('请选择要删除的记录');
+        return;
+    }
+    
+    if (!confirm(`确定要删除选中的 ${selected.length} 条记录吗？`)) {
+        return;
+    }
+    
+    const form = document.getElementById('bulkDeleteForm');
+    const idsContainer = document.getElementById('selectedIds');
+    idsContainer.innerHTML = '';
+    
+    selected.forEach(cb => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids';
+        input.value = cb.value;
+        idsContainer.appendChild(input);
+    });
+    
+    form.submit();
+}
+</script>
+{% endblock %}

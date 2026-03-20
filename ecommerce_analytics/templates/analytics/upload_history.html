@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}上传历史 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="bi bi-clock-history text-primary me-2"></i>上传历史
+        </h2>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">上传记录</h5>
+        <a href="{% url 'data_upload' %}" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus me-1"></i>新上传
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>文件名</th>
+                        <th>文件大小</th>
+                        <th>记录数</th>
+                        <th>成功</th>
+                        <th>失败</th>
+                        <th>状态</th>
+                        <th>上传时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for upload in page_obj %}
+                    <tr>
+                        <td>
+                            <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                            {{ upload.file_name }}
+                        </td>
+                        <td>{{ upload.file_size|filesizeformat }}</td>
+                        <td>{{ upload.record_count }}</td>
+                        <td class="text-success">{{ upload.success_count }}</td>
+                        <td class="{% if upload.error_count > 0 %}text-danger{% endif %}">
+                            {{ upload.error_count }}
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ upload.status }}">
+                                {% if upload.status == 'success' %}成功
+                                {% elif upload.status == 'partial' %}部分成功
+                                {% elif upload.status == 'failed' %}失败
+                                {% else %}处理中{% endif %}
+                            </span>
+                        </td>
+                        <td>{{ upload.uploaded_at|date:"Y-m-d H:i:s" }}</td>
+                        <td>
+                            {% if upload.error_message %}
+                            <button type="button" class="btn btn-sm btn-outline-info" 
+                                    data-bs-toggle="tooltip" title="{{ upload.error_message }}">
+                                <i class="bi bi-info-circle"></i>
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-5">
+                            <i class="bi bi-inbox text-muted fs-1"></i>
+                            <p class="text-muted mb-0 mt-2">暂无上传记录</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 分页 -->
+    {% if page_obj.has_other_pages %}
+    <div class="card-footer bg-white">
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page=1">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 初始化工具提示
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+})
+</script>
+{% endblock %}

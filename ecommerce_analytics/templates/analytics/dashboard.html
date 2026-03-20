@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}仪表盘 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="bi bi-speedometer2 text-primary me-2"></i>数据概览
+        </h2>
+        <p class="text-muted">统计周期: {{ start_date }} 至 {{ end_date }}</p>
+    </div>
+</div>
+
+<!-- 核心指标卡片 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="metric-label mb-1">总销售额</p>
+                        <h3 class="metric-value text-primary">¥{{ metrics.total_sales|floatformat:2 }}</h3>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-currency-dollar text-primary fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card metric-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="metric-label mb-1">总订单数</p>
+                        <h3 class="metric-value text-success">{{ metrics.total_orders }}</h3>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-bag-check text-success fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card metric-card warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="metric-label mb-1">总销量</p>
+                        <h3 class="metric-value text-warning">{{ metrics.total_quantity }}</h3>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-box-seam text-warning fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="card metric-card danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="metric-label mb-1">独立用户</p>
+                        <h3 class="metric-value text-danger">{{ metrics.unique_users }}</h3>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 p-3 rounded">
+                        <i class="bi bi-people text-danger fs-4"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 次要指标 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-receipt me-2 text-info"></i>平均客单价
+                </h5>
+                <h2 class="text-info mb-0">¥{{ metrics.avg_order_value|floatformat:2 }}</h2>
+                <small class="text-muted">每笔订单的平均金额</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-database me-2 text-secondary"></i>数据总量
+                </h5>
+                <h2 class="text-secondary mb-0">{{ total_records }}</h2>
+                <small class="text-muted">系统中存储的销售记录总数</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 快捷操作和最近记录 -->
+<div class="row g-4">
+    <!-- 快捷操作 -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightning-charge me-2 text-warning"></i>快捷操作
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'data_upload' %}" class="btn btn-primary">
+                        <i class="bi bi-upload me-2"></i>上传销售数据
+                    </a>
+                    <a href="{% url 'analysis_dashboard' %}" class="btn btn-success">
+                        <i class="bi bi-bar-chart-line me-2"></i>查看数据分析
+                    </a>
+                    <a href="{% url 'visualization' %}" class="btn btn-info text-white">
+                        <i class="bi bi-pie-chart me-2"></i>数据可视化
+                    </a>
+                    <a href="{% url 'report_generate' %}" class="btn btn-secondary">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>生成分析报告
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近上传 -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-clock-history me-2 text-primary"></i>最近上传
+                </h5>
+                <a href="{% url 'upload_history' %}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for upload in recent_uploads %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 text-truncate" style="max-width: 150px;">{{ upload.file_name }}</h6>
+                            <small class="text-muted">{{ upload.uploaded_at|date:"m-d H:i" }}</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ upload.success_count }} 条记录</small>
+                            <span class="status-badge status-{{ upload.status }}">
+                                {% if upload.status == 'success' %}成功
+                                {% elif upload.status == 'partial' %}部分成功
+                                {% elif upload.status == 'failed' %}失败
+                                {% else %}处理中{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center py-4">
+                        <i class="bi bi-inbox text-muted fs-1"></i>
+                        <p class="text-muted mb-0 mt-2">暂无上传记录</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 最近报告 -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-file-earmark-text me-2 text-success"></i>最近报告
+                </h5>
+                <a href="{% url 'report_list' %}" class="btn btn-sm btn-outline-success">查看全部</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for report in recent_reports %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1 text-truncate" style="max-width: 150px;">{{ report.report_name }}</h6>
+                            <small class="text-muted">{{ report.created_at|date:"m-d H:i" }}</small>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">{{ report.start_date }} 至 {{ report.end_date }}</small>
+                            <a href="{% url 'report_download' report.pk %}" class="btn btn-sm btn-link">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="list-group-item text-center py-4">
+                        <i class="bi bi-file-earmark-x text-muted fs-1"></i>
+                        <p class="text-muted mb-0 mt-2">暂无报告</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
