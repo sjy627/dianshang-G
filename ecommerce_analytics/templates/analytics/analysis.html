@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+
+{% block title %}数据分析 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="bi bi-bar-chart-line text-primary me-2"></i>数据分析
+        </h2>
+    </div>
+</div>
+
+<!-- 日期筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form id="dateFilterForm" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">开始日期</label>
+                <input type="date" id="dateFrom" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">结束日期</label>
+                <input type="date" id="dateTo" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-2"></i>分析
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 加载动画 -->
+<div id="loadingIndicator" class="text-center py-5 d-none">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">加载中...</span>
+    </div>
+    <p class="mt-3 text-muted">正在分析数据...</p>
+</div>
+
+<!-- 分析结果 -->
+<div id="analysisResults">
+    <!-- 核心指标 -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card metric-card h-100">
+                <div class="card-body text-center">
+                    <p class="metric-label mb-1">总销售额</p>
+                    <h3 class="metric-value text-primary" id="totalSales">-</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card success h-100">
+                <div class="card-body text-center">
+                    <p class="metric-label mb-1">总订单数</p>
+                    <h3 class="metric-value text-success" id="totalOrders">-</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card warning h-100">
+                <div class="card-body text-center">
+                    <p class="metric-label mb-1">独立用户</p>
+                    <h3 class="metric-value text-warning" id="uniqueUsers">-</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card metric-card danger h-100">
+                <div class="card-body text-center">
+                    <p class="metric-label mb-1">平均客单价</p>
+                    <h3 class="metric-value text-danger" id="avgOrderValue">-</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 详细分析 -->
+    <div class="row g-4">
+        <!-- 时间分析 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3 me-2 text-primary"></i>销售趋势</h5>
+                </div>
+                <div class="card-body">
+                    <div id="dailyTrendChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 商品类别分析 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-box-seam me-2 text-success"></i>商品类别排行</h5>
+                </div>
+                <div class="card-body">
+                    <div id="categoryChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 省份分布 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-geo-alt me-2 text-danger"></i>省份销售分布</h5>
+                </div>
+                <div class="card-body">
+                    <div id="provinceChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 支付方式 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card me-2 text-info"></i>支付方式占比</h5>
+                </div>
+                <div class="card-body">
+                    <div id="paymentChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 时段分析 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-clock me-2 text-warning"></i>24小时销售分布</h5>
+                </div>
+                <div class="card-body">
+                    <div id="hourlyChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 星期分析 -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar-week me-2 text-secondary"></i>星期销售分布</h5>
+                </div>
+                <div class="card-body">
+                    <div id="weekdayChart" style="height: 300px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 初始化加载数据
+    loadAnalysisData();
+    
+    // 日期筛选表单提交
+    document.getElementById('dateFilterForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        loadAnalysisData();
+    });
+});
+
+function loadAnalysisData() {
+    const dateFrom = document.getElementById('dateFrom').value;
+    const dateTo = document.getElementById('dateTo').value;
+    
+    // 显示加载动画
+    document.getElementById('loadingIndicator').classList.remove('d-none');
+    document.getElementById('analysisResults').classList.add('d-none');
+    
+    // 构建URL
+    let url = '{% url "analysis_data_api" %}';
+    const params = [];
+    if (dateFrom) params.push(`date_from=${dateFrom}`);
+    if (dateTo) params.push(`date_to=${dateTo}`);
+    if (params.length > 0) url += '?' + params.join('&');
+    
+    // 获取数据
+    fetch(url)
+        .then(response => response.json())
+        .then(data => {
+            updateMetrics(data.overview);
+            createCharts(data);
+            
+            // 隐藏加载动画
+            document.getElementById('loadingIndicator').classList.add('d-none');
+            document.getElementById('analysisResults').classList.remove('d-none');
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('数据加载失败，请重试');
+            document.getElementById('loadingIndicator').classList.add('d-none');
+        });
+}
+
+function updateMetrics(metrics) {
+    document.getElementById('totalSales').textContent = '¥' + formatNumber(metrics.total_sales);
+    document.getElementById('totalOrders').textContent = formatNumber(metrics.total_orders);
+    document.getElementById('uniqueUsers').textContent = formatNumber(metrics.unique_users);
+    document.getElementById('avgOrderValue').textContent = '¥' + formatNumber(metrics.avg_order_value);
+}
+
+function createCharts(data) {
+    // 日销售趋势图
+    if (data.time_analysis.daily.dates.length > 0) {
+        const dailyTrace1 = {
+            x: data.time_analysis.daily.dates,
+            y: data.time_analysis.daily.sales,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: '销售额',
+            line: { color: '#3498db', width: 3 },
+            marker: { size: 6 }
+        };
+        const dailyTrace2 = {
+            x: data.time_analysis.daily.dates,
+            y: data.time_analysis.daily.orders,
+            type: 'scatter',
+            mode: 'lines+markers',
+            name: '订单数',
+            yaxis: 'y2',
+            line: { color: '#e74c3c', width: 2 },
+            marker: { size: 4 }
+        };
+        Plotly.newPlot('dailyTrendChart', [dailyTrace1, dailyTrace2], {
+            margin: { t: 20, b: 40 },
+            yaxis: { title: '销售额', side: 'left' },
+            yaxis2: { title: '订单数', side: 'right', overlaying: 'y' },
+            legend: { x: 0, y: 1.1, orientation: 'h' }
+        }, {responsive: true});
+    }
+    
+    // 商品类别图
+    if (data.product_analysis.category_sales.categories.length > 0) {
+        const categoryTrace = {
+            x: data.product_analysis.category_sales.categories,
+            y: data.product_analysis.category_sales.sales,
+            type: 'bar',
+            marker: { color: '#27ae60' }
+        };
+        Plotly.newPlot('categoryChart', [categoryTrace], {
+            margin: { t: 20, b: 80 },
+            xaxis: { tickangle: -45 },
+            yaxis: { title: '销售额' }
+        }, {responsive: true});
+    }
+    
+    // 省份分布图
+    if (data.user_analysis.province_distribution.provinces.length > 0) {
+        const provinceTrace = {
+            x: data.user_analysis.province_distribution.provinces.slice(0, 10),
+            y: data.user_analysis.province_distribution.sales.slice(0, 10),
+            type: 'bar',
+            marker: { color: '#e74c3c' }
+        };
+        Plotly.newPlot('provinceChart', [provinceTrace], {
+            margin: { t: 20, b: 60 },
+            xaxis: { tickangle: -30 },
+            yaxis: { title: '销售额' }
+        }, {responsive: true});
+    }
+    
+    // 支付方式饼图
+    if (data.transaction_analysis.payment_methods.methods.length > 0) {
+        const paymentTrace = {
+            values: data.transaction_analysis.payment_methods.sales,
+            labels: data.transaction_analysis.payment_methods.methods,
+            type: 'pie',
+            hole: 0.4,
+            textinfo: 'label+percent',
+            textposition: 'outside'
+        };
+        Plotly.newPlot('paymentChart', [paymentTrace], {
+            margin: { t: 20, b: 20 },
+            showlegend: true,
+            legend: { orientation: 'h', y: -0.1 }
+        }, {responsive: true});
+    }
+    
+    // 24小时分布图
+    if (data.time_analysis.hourly.hours.length > 0) {
+        const hourlyTrace = {
+            x: data.time_analysis.hourly.hours.map(h => h + ':00'),
+            y: data.time_analysis.hourly.sales,
+            type: 'bar',
+            marker: { color: '#f39c12' }
+        };
+        Plotly.newPlot('hourlyChart', [hourlyTrace], {
+            margin: { t: 20, b: 40 },
+            xaxis: { title: '小时' },
+            yaxis: { title: '销售额' }
+        }, {responsive: true});
+    }
+    
+    // 星期分布图
+    if (data.time_analysis.weekday.weekdays.length > 0) {
+        const weekdayTrace = {
+            x: data.time_analysis.weekday.weekdays,
+            y: data.time_analysis.weekday.sales,
+            type: 'bar',
+            marker: { color: '#9b59b6' }
+        };
+        Plotly.newPlot('weekdayChart', [weekdayTrace], {
+            margin: { t: 20, b: 40 },
+            yaxis: { title: '销售额' }
+        }, {responsive: true});
+    }
+}
+
+function formatNumber(num) {
+    if (num === undefined || num === null) return '-';
+    return num.toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+</script>
+{% endblock %}

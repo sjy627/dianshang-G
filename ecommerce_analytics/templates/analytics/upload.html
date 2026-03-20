@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}数据上传 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-cloud-upload me-2 text-primary"></i>上传销售数据
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- 上传说明 -->
+                <div class="alert alert-info mb-4">
+                    <h5><i class="bi bi-info-circle me-2"></i>上传说明</h5>
+                    <ul class="mb-0">
+                        <li>支持文件格式：<strong>CSV (.csv)</strong>、<strong>Excel (.xlsx, .xls)</strong></li>
+                        <li>文件大小限制：50MB</li>
+                        <li>必需字段：订单号、用户ID、商品类别、下单时间、支付金额、销量、省份、支付方式</li>
+                        <li>系统将自动处理重复订单和无效数据</li>
+                    </ul>
+                </div>
+
+                <!-- 上传表单 -->
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    {% csrf_token %}
+                    
+                    <div class="upload-area mb-4" id="dropZone">
+                        <i class="bi bi-cloud-arrow-up mb-3"></i>
+                        <h5>拖拽文件到此处或点击上传</h5>
+                        <p class="text-muted mb-0">支持 CSV、Excel 格式</p>
+                        <input type="file" name="file" id="fileInput" class="d-none" 
+                               accept=".csv,.xlsx,.xls" required>
+                    </div>
+                    
+                    <!-- 文件信息 -->
+                    <div id="fileInfo" class="d-none mb-4">
+                        <div class="d-flex align-items-center p-3 bg-light rounded">
+                            <i class="bi bi-file-earmark-text fs-2 text-primary me-3"></i>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1" id="fileName"></h6>
+                                <small class="text-muted" id="fileSize"></small>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger" id="removeFile">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 提交按钮 -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
+                            <i class="bi bi-upload me-2"></i>开始导入
+                        </button>
+                        <a href="{% url 'upload_history' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-clock-history me-2"></i>查看上传历史
+                        </a>
+                    </div>
+                </form>
+
+                <!-- 上传进度 -->
+                <div id="uploadProgress" class="d-none mt-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>正在处理...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             role="progressbar" style="width: 0%" id="progressBar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 数据格式示例 -->
+        <div class="card mt-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-table me-2 text-success"></i>数据格式示例
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">请确保您的数据文件包含以下字段（字段名可以灵活匹配）：</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>订单号</th>
+                                <th>用户ID</th>
+                                <th>商品类别</th>
+                                <th>下单时间</th>
+                                <th>支付金额</th>
+                                <th>销量</th>
+                                <th>省份</th>
+                                <th>支付方式</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ORD2024001</td>
+                                <td>USER001</td>
+                                <td>电子产品</td>
+                                <td>2024-01-15 14:30:00</td>
+                                <td>2999.00</td>
+                                <td>1</td>
+                                <td>广东省</td>
+                                <td>支付宝</td>
+                            </tr>
+                            <tr>
+                                <td>ORD2024002</td>
+                                <td>USER002</td>
+                                <td>服装</td>
+                                <td>2024-01-15 15:20:00</td>
+                                <td>199.50</td>
+                                <td>2</td>
+                                <td>浙江省</td>
+                                <td>微信支付</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <a href="{% url 'dashboard' %}" class="btn btn-sm btn-outline-primary" onclick="downloadTemplate()">
+                        <i class="bi bi-download me-1"></i>下载模板文件
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const removeFileBtn = document.getElementById('removeFile');
+    const submitBtn = document.getElementById('submitBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressPercent = document.getElementById('progressPercent');
+
+    // 点击上传区域
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    // 文件选择
+    fileInput.addEventListener('change', handleFileSelect);
+
+    // 拖拽事件
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-primary');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('border-primary');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-primary');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect();
+        }
+    });
+
+    // 处理文件选择
+    function handleFileSelect() {
+        const file = fileInput.files[0];
+        if (file) {
+            // 验证文件类型
+            const validTypes = ['.csv', '.xlsx', '.xls'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!validTypes.includes(fileExt)) {
+                alert('不支持的文件格式，请上传CSV或Excel文件');
+                fileInput.value = '';
+                return;
+            }
+
+            // 显示文件信息
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('d-none');
+            dropZone.classList.add('d-none');
+            submitBtn.disabled = false;
+        }
+    }
+
+    // 移除文件
+    removeFileBtn.addEventListener('click', () => {
+        fileInput.value = '';
+        fileInfo.classList.add('d-none');
+        dropZone.classList.remove('d-none');
+        submitBtn.disabled = true;
+    });
+
+    // 表单提交
+    uploadForm.addEventListener('submit', (e) => {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>处理中...';
+        uploadProgress.classList.remove('d-none');
+        
+        // 模拟进度
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            progressBar.style.width = progress + '%';
+            progressPercent.textContent = Math.round(progress) + '%';
+        }, 500);
+    });
+
+    // 格式化文件大小
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+});
+
+// 下载模板
+function downloadTemplate() {
+    // 创建示例CSV内容
+    const csvContent = `订单号,用户ID,商品类别,商品名称,下单时间,支付金额,销量,省份,城市,支付方式,订单状态
+ORD2024001,USER001,电子产品,智能手机,2024-01-15 14:30:00,2999.00,1,广东省,深圳市,支付宝,已完成
+ORD2024002,USER002,服装,T恤,2024-01-15 15:20:00,199.50,2,浙江省,杭州市,微信支付,已完成
+ORD2024003,USER003,食品,零食大礼包,2024-01-15 16:00:00,88.00,1,江苏省,南京市,支付宝,已完成`;
+
+    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '销售数据模板.csv';
+    link.click();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}数据可视化 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="bi bi-pie-chart text-primary me-2"></i>数据可视化
+        </h2>
+    </div>
+</div>
+
+<!-- 日期筛选 -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form id="dateFilterForm" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">开始日期</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">结束日期</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-2"></i>刷新图表
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 核心指标 -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card metric-card h-100">
+            <div class="card-body text-center">
+                <p class="metric-label mb-1">总销售额</p>
+                <h3 class="metric-value text-primary">¥{{ metrics.total_sales|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card metric-card success h-100">
+            <div class="card-body text-center">
+                <p class="metric-label mb-1">总订单数</p>
+                <h3 class="metric-value text-success">{{ metrics.total_orders }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card metric-card warning h-100">
+            <div class="card-body text-center">
+                <p class="metric-label mb-1">总销量</p>
+                <h3 class="metric-value text-warning">{{ metrics.total_quantity }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card metric-card danger h-100">
+            <div class="card-body text-center">
+                <p class="metric-label mb-1">独立用户</p>
+                <h3 class="metric-value text-danger">{{ metrics.unique_users }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 图表展示 -->
+<div class="row g-4">
+    <!-- 销售趋势图 -->
+    {% if charts.daily_trend %}
+    <div class="col-lg-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-graph-up me-2 text-primary"></i>销售趋势</h5>
+                <a href="{% url 'chart_download' 'daily' %}?{% if date_from %}date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" 
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-download me-1"></i>下载
+                </a>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.daily_trend }}" alt="销售趋势" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 类别排行图 -->
+    {% if charts.category_ranking %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-bar-chart me-2 text-success"></i>商品类别排行</h5>
+                <a href="{% url 'chart_download' 'category' %}?{% if date_from %}date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" 
+                   class="btn btn-sm btn-outline-success">
+                    <i class="bi bi-download me-1"></i>下载
+                </a>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.category_ranking }}" alt="类别排行" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 支付方式图 -->
+    {% if charts.payment_pie %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-pie-chart me-2 text-info"></i>支付方式占比</h5>
+                <a href="{% url 'chart_download' 'payment' %}?{% if date_from %}date_from={{ date_from }}{% endif %}{% if date_to %}&date_to={{ date_to }}{% endif %}" 
+                   class="btn btn-sm btn-outline-info">
+                    <i class="bi bi-download me-1"></i>下载
+                </a>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.payment_pie }}" alt="支付方式" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 24小时分布图 -->
+    {% if charts.hourly_distribution %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>24小时销售分布</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.hourly_distribution }}" alt="24小时分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 省份分布图 -->
+    {% if charts.province_chart %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-geo-alt me-2 text-danger"></i>省份销售排行</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.province_chart }}" alt="省份分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- 星期分布图 -->
+    {% if charts.weekday_chart %}
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-week me-2 text-secondary"></i>星期销售分布</h5>
+            </div>
+            <div class="card-body text-center">
+                <img src="data:image/png;base64,{{ charts.weekday_chart }}" alt="星期分布" class="img-fluid">
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 生成报告按钮 -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{% url 'report_generate' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-file-earmark-pdf me-2"></i>生成完整分析报告
+        </a>
+    </div>
+</div>
+{% endblock %}

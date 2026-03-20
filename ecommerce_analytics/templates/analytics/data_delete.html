@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}删除数据 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>确认删除
+                </h4>
+            </div>
+            <div class="card-body text-center py-5">
+                <i class="bi bi-trash text-danger" style="font-size: 4rem;"></i>
+                <h4 class="mt-4 mb-3">确定要删除这条记录吗？</h4>
+                <p class="text-muted mb-4">
+                    订单号: <strong>{{ record.order_id }}</strong><br>
+                    商品类别: <strong>{{ record.product_category }}</strong><br>
+                    支付金额: <strong class="text-success">¥{{ record.payment_amount }}</strong>
+                </p>
+                <p class="text-danger">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    此操作不可恢复，请谨慎操作！
+                </p>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'data_list' %}" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-x-lg me-2"></i>取消
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash me-2"></i>确认删除
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

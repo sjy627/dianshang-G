@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}生成报告 - 电商销售数据分析系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-file-earmark-plus me-2 text-primary"></i>生成分析报告
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="reportForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">报告名称 <span class="text-danger">*</span></label>
+                        <input type="text" name="report_name" class="form-control" 
+                               placeholder="例如：2024年1月销售分析报告" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">报告类型</label>
+                        <select name="report_type" class="form-select">
+                            <option value="daily">日报</option>
+                            <option value="weekly">周报</option>
+                            <option value="monthly" selected>月报</option>
+                            <option value="custom">自定义</option>
+                        </select>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">开始日期</label>
+                            <input type="date" name="date_from" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">结束日期</label>
+                            <input type="date" name="date_to" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-info-circle me-2"></i>报告内容</h6>
+                        <ul class="mb-0">
+                            <li>核心销售指标概览</li>
+                            <li>商品类别销售排行</li>
+                            <li>地域销售分布</li>
+                            <li>支付方式分析</li>
+                            <li>运营建议</li>
+                        </ul>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'report_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>返回列表
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="generateBtn">
+                            <i class="bi bi-file-earmark-pdf me-2"></i>生成PDF报告
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- 生成进度 -->
+                <div id="generateProgress" class="d-none mt-4">
+                    <div class="text-center">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">生成中...</span>
+                        </div>
+                        <p class="text-muted">正在生成报告，请稍候...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('reportForm').addEventListener('submit', function() {
+    document.getElementById('generateBtn').disabled = true;
+    document.getElementById('generateBtn').innerHTML = 
+        '<span class="spinner-border spinner-border-sm me-2"></span>生成中...';
+    document.getElementById('generateProgress').classList.remove('d-none');
+});
+
+// 设置默认日期
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    
+    document.querySelector('input[name="date_to"]').value = today.toISOString().split('T')[0];
+    document.querySelector('input[name="date_from"]').value = firstDay.toISOString().split('T')[0];
+});
+</script>
+{% endblock %}
